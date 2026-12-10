@@ -1,0 +1,580 @@
+---
+layout: default
+title: GPT-2 (124M)
+---
+
+<div class="gpt2-page">
+    <div class="back-link">
+        <a href="/">← back to home</a>
+    </div>
+
+    <header class="gpt2-header">
+        <div class="gpt2-title-row">
+            <h1>GPT-2 (124M)</h1>
+            <span class="tech-tag">PyTorch · ONNX · Transformers.js</span>
+        </div>
+        <p class="gpt2-subtitle">
+            124M-parameter GPT-2 built from first principles in PyTorch and pre-trained on <strong>2.50B FineWeb-Edu tokens</strong> using an NVIDIA H200 NVL Hopper GPU (val loss <code>3.2881</code>). Runs <strong>100% locally in your browser</strong>—no server, no API calls.
+        </p>
+        <div class="gpt2-links">
+            <a href="https://github.com/SWARITSHUKLA/GPT-2" class="pdf-pill-link" target="_blank" rel="noopener noreferrer">github &amp; report ↗</a>
+            <a href="https://huggingface.co/SWARITSHUKLA/gpt2-124m-fineweb-edu" class="pdf-pill-link" target="_blank" rel="noopener noreferrer">huggingface weights ↗</a>
+        </div>
+    </header>
+
+    <section class="gpt2-card">
+        <div class="gpt2-model-bar">
+            <div class="gpt2-status-wrap">
+                <span class="gpt2-dot" id="status-dot"></span>
+                <div>
+                    <div class="gpt2-status-title" id="status-title">Model not loaded</div>
+                    <div class="gpt2-status-sub" id="status-sub">Downloads ~164 MB (8-bit quantized ONNX) from Hugging Face once and caches in your browser.</div>
+                </div>
+            </div>
+            <button id="load-btn" class="pdf-btn primary" type="button">Load Model (~164 MB)</button>
+        </div>
+
+        <div class="gpt2-progress-track" id="progress-track" hidden>
+            <div class="gpt2-progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="gpt2-field">
+            <div class="gpt2-label-row">
+                <label for="prompt-input">Prompt</label>
+                <div class="gpt2-presets">
+                    <button type="button" class="gpt2-preset" data-prompt="the sky is">the sky is</button>
+                    <button type="button" class="gpt2-preset" data-prompt="Hello, I am an elephant">elephant</button>
+                    <button type="button" class="gpt2-preset" data-prompt="In physics, quantum mechanics">quantum</button>
+                    <button type="button" class="gpt2-preset" data-prompt="The history of artificial intelligence">AI history</button>
+                </div>
+            </div>
+            <textarea id="prompt-input" rows="3" placeholder="Type a starting prompt...">the sky is</textarea>
+        </div>
+
+        <div class="gpt2-controls">
+            <label class="gpt2-control">
+                <span>Max new tokens: <strong id="max-tokens-val">50</strong></span>
+                <input id="max-tokens" type="range" min="10" max="120" step="5" value="50">
+            </label>
+            <label class="gpt2-control">
+                <span>Temperature: <strong id="temp-val">0.90</strong></span>
+                <input id="temp" type="range" min="0" max="1.5" step="0.05" value="0.9">
+            </label>
+            <label class="gpt2-control">
+                <span>Top-K: <strong id="topk-val">50</strong></span>
+                <input id="topk" type="range" min="1" max="100" step="1" value="50">
+            </label>
+        </div>
+
+        <div class="gpt2-actions">
+            <button id="generate-btn" class="pdf-btn primary" type="button">Generate</button>
+            <button id="copy-btn" class="pdf-btn secondary" type="button" disabled>Copy output</button>
+            <span class="gpt2-speed" id="speed-stat"></span>
+        </div>
+
+        <div class="gpt2-output-wrap">
+            <div class="gpt2-output-label">Output</div>
+            <div id="output-box" class="gpt2-output"><span class="gpt2-placeholder">Click "Load Model (~164 MB)" or hit "Generate" to run GPT-2 in your browser.</span></div>
+        </div>
+    </section>
+
+    <section class="gpt2-notes">
+        <h2>Training &amp; Architecture Snapshot</h2>
+        <div class="gpt2-stats-grid">
+            <div class="gpt2-stat">
+                <div class="gpt2-stat-val">124.5M</div>
+                <div class="gpt2-stat-key">Parameters (12L · 12H · 768D)</div>
+            </div>
+            <div class="gpt2-stat">
+                <div class="gpt2-stat-val">2.50B</div>
+                <div class="gpt2-stat-key">FineWeb-Edu Tokens (Chinchilla)</div>
+            </div>
+            <div class="gpt2-stat">
+                <div class="gpt2-stat-val">3.2881</div>
+                <div class="gpt2-stat-key">Final Val Loss (vs 3.2613 GPT-2)</div>
+            </div>
+            <div class="gpt2-stat">
+                <div class="gpt2-stat-val">99 min</div>
+                <div class="gpt2-stat-key">1× NVIDIA H200 NVL (BF16)</div>
+            </div>
+        </div>
+        <p class="gpt2-foot-note">
+            Quantized to 8-bit ONNX (<code>model_quantized.onnx</code>) for client-side WebAssembly inference via <code>@huggingface/transformers</code>. First load fetches weights directly from Hugging Face into browser Cache Storage; subsequent visits load locally without re-downloading.
+        </p>
+    </section>
+</div>
+
+<style>
+    .gpt2-page {
+        padding-top: 0.5rem;
+    }
+    .gpt2-header {
+        margin-bottom: 2rem;
+    }
+    .gpt2-title-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 0.75rem;
+    }
+    .gpt2-title-row h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+    .gpt2-title-row .tech-tag {
+        margin-left: 0;
+    }
+    .gpt2-subtitle {
+        color: #c4bdb1;
+        font-size: 0.98rem;
+        margin: 0 0 1rem 0;
+    }
+    .gpt2-subtitle code {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        background: rgba(255, 255, 255, 0.06);
+        color: #F5F0E1;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+    .gpt2-links {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .gpt2-card {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 10px;
+        padding: 1.4rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .gpt2-model-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        flex-wrap: wrap;
+    }
+    .gpt2-status-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        flex: 1;
+        min-width: 220px;
+    }
+    .gpt2-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #857F78;
+        margin-top: 7px;
+        flex-shrink: 0;
+        transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .gpt2-dot.loading {
+        background: #f59e0b;
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+    }
+    .gpt2-dot.ready {
+        background: #22c55e;
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+    }
+    .gpt2-dot.error {
+        background: #ef4444;
+    }
+    .gpt2-status-title {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        color: #F5F0E1;
+        font-weight: 500;
+    }
+    .gpt2-status-sub {
+        font-size: 0.82rem;
+        color: #857F78;
+        line-height: 1.45;
+        margin-top: 2px;
+    }
+    .gpt2-progress-track {
+        width: 100%;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 9999px;
+        overflow: hidden;
+        margin-top: 0.9rem;
+    }
+    .gpt2-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #d97706, #F5F0E1);
+        transition: width 0.15s ease;
+    }
+    .gpt2-field {
+        margin-top: 1.2rem;
+    }
+    .gpt2-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0.55rem;
+        flex-wrap: wrap;
+    }
+    .gpt2-label-row label {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.82rem;
+        color: #c4bdb1;
+    }
+    .gpt2-presets {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .gpt2-preset {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.72rem;
+        color: #c4bdb1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 9999px;
+        padding: 3px 9px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .gpt2-preset:hover {
+        color: #F5F0E1;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+    #prompt-input {
+        width: 100%;
+        background: #121212;
+        color: #F5F0E1;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.96rem;
+        line-height: 1.55;
+        resize: vertical;
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+    #prompt-input:focus {
+        border-color: rgba(245, 240, 225, 0.45);
+    }
+    .gpt2-controls {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .gpt2-control {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.76rem;
+        color: #a8a29e;
+    }
+    .gpt2-control strong {
+        color: #F5F0E1;
+        font-weight: 500;
+    }
+    .gpt2-control input[type="range"] {
+        accent-color: #F5F0E1;
+        cursor: pointer;
+    }
+    .gpt2-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 1.2rem;
+        flex-wrap: wrap;
+    }
+    .gpt2-actions button {
+        cursor: pointer;
+    }
+    .gpt2-actions button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .gpt2-speed {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.78rem;
+        color: #857F78;
+        margin-left: auto;
+    }
+    .gpt2-output-wrap {
+        margin-top: 1.25rem;
+    }
+    .gpt2-output-label {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.78rem;
+        color: #857F78;
+        margin-bottom: 0.45rem;
+    }
+    .gpt2-output {
+        background: #101010;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 0.95rem 1rem;
+        min-height: 130px;
+        color: #e7e2d6;
+        font-size: 0.96rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .gpt2-prompt-echo {
+        color: #857F78;
+    }
+    .gpt2-placeholder {
+        color: #6b6560;
+        font-style: italic;
+    }
+    .gpt2-notes {
+        margin-top: 3rem;
+    }
+    .gpt2-notes h2 {
+        margin-top: 0;
+        margin-bottom: 1.2rem;
+    }
+    .gpt2-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 1.2rem;
+    }
+    .gpt2-stat {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
+    }
+    .gpt2-stat-val {
+        font-family: 'Fira Code', monospace;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #F5F0E1;
+    }
+    .gpt2-stat-key {
+        font-size: 0.8rem;
+        color: #857F78;
+        margin-top: 2px;
+    }
+    .gpt2-foot-note {
+        font-size: 0.86rem;
+        color: #857F78;
+    }
+    .gpt2-foot-note code {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.8rem;
+        color: #c4bdb1;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1px 5px;
+        border-radius: 4px;
+    }
+    @media (max-width: 600px) {
+        .gpt2-controls {
+            grid-template-columns: 1fr;
+        }
+        .gpt2-stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .gpt2-speed {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+</style>
+
+<script type="module">
+    import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+
+    const MODEL_ID = 'SWARITSHUKLA/gpt2-124m-fineweb-edu';
+
+    const loadBtn = document.getElementById('load-btn');
+    const genBtn = document.getElementById('generate-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const promptInput = document.getElementById('prompt-input');
+    const maxTokensInput = document.getElementById('max-tokens');
+    const tempInput = document.getElementById('temp');
+    const topkInput = document.getElementById('topk');
+    const maxTokensVal = document.getElementById('max-tokens-val');
+    const tempVal = document.getElementById('temp-val');
+    const topkVal = document.getElementById('topk-val');
+    const statusDot = document.getElementById('status-dot');
+    const statusTitle = document.getElementById('status-title');
+    const statusSub = document.getElementById('status-sub');
+    const progressTrack = document.getElementById('progress-track');
+    const progressFill = document.getElementById('progress-fill');
+    const outputBox = document.getElementById('output-box');
+    const speedStat = document.getElementById('speed-stat');
+
+    let generator = null;
+    let isLoading = false;
+    let isGenerating = false;
+    let latestOutputText = '';
+
+    maxTokensInput.addEventListener('input', () => {
+        maxTokensVal.textContent = maxTokensInput.value;
+    });
+    tempInput.addEventListener('input', () => {
+        tempVal.textContent = Number(tempInput.value).toFixed(2);
+    });
+    topkInput.addEventListener('input', () => {
+        topkVal.textContent = topkInput.value;
+    });
+
+    document.querySelectorAll('.gpt2-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            promptInput.value = btn.dataset.prompt;
+            promptInput.focus();
+        });
+    });
+
+    function setStatus(state, title, sub) {
+        statusDot.className = 'gpt2-dot' + (state ? ' ' + state : '');
+        statusTitle.textContent = title;
+        statusSub.textContent = sub;
+    }
+
+    async function ensureModelLoaded() {
+        if (generator) return generator;
+        if (isLoading) return null;
+
+        isLoading = true;
+        loadBtn.disabled = true;
+        genBtn.disabled = true;
+        progressTrack.hidden = false;
+        progressFill.style.width = '2%';
+        setStatus('loading', 'Downloading model weights...', 'Fetching 8-bit ONNX weights (~164 MB) from Hugging Face Hub...');
+
+        const fileProgress = new Map();
+        try {
+            generator = await pipeline('text-generation', MODEL_ID, {
+                dtype: 'q8',
+                device: 'wasm',
+                progress_callback: (info) => {
+                    if (info.status === 'progress' && info.file) {
+                        fileProgress.set(info.file, {
+                            loaded: info.loaded || 0,
+                            total: info.total || 0,
+                        });
+                        let loadedSum = 0;
+                        let totalSum = 0;
+                        for (const entry of fileProgress.values()) {
+                            loadedSum += entry.loaded;
+                            totalSum += entry.total;
+                        }
+                        if (totalSum > 0) {
+                            const pct = Math.min(100, Math.round((loadedSum / totalSum) * 100));
+                            progressFill.style.width = `${pct}%`;
+                            const loadedMB = (loadedSum / 1e6).toFixed(1);
+                            const totalMB = (totalSum / 1e6).toFixed(1);
+                            setStatus('loading', `Downloading (${pct}%)`, `${loadedMB} MB / ${totalMB} MB cached locally in browser`);
+                        }
+                    } else if (info.status === 'ready') {
+                        progressFill.style.width = '100%';
+                    }
+                },
+            });
+
+            setStatus('ready', 'Model ready (in-browser WASM)', 'Cached in your browser. Generation runs 100% locally on your device.');
+            loadBtn.textContent = 'Model Loaded ✓';
+            return generator;
+        } catch (err) {
+            console.error(err);
+            setStatus('error', 'Failed to load model', err?.message || String(err));
+            loadBtn.disabled = false;
+            return null;
+        } finally {
+            isLoading = false;
+            genBtn.disabled = false;
+        }
+    }
+
+    async function runGeneration() {
+        if (isGenerating) return;
+        const prompt = promptInput.value;
+        if (!prompt.trim()) {
+            outputBox.innerHTML = '<span class="gpt2-placeholder">Please enter a prompt above.</span>';
+            return;
+        }
+
+        const gen = await ensureModelLoaded();
+        if (!gen) return;
+
+        isGenerating = true;
+        genBtn.disabled = true;
+        genBtn.textContent = 'Generating...';
+        copyBtn.disabled = true;
+        speedStat.textContent = 'Starting inference...';
+
+        const promptSpan = document.createElement('span');
+        promptSpan.className = 'gpt2-prompt-echo';
+        promptSpan.textContent = prompt;
+        const completionSpan = document.createElement('span');
+        outputBox.replaceChildren(promptSpan, completionSpan);
+
+        let tokenCount = 0;
+        const t0 = performance.now();
+        const maxNew = Number(maxTokensInput.value);
+        const temp = Number(tempInput.value);
+        const topK = Number(topkInput.value);
+
+        const streamer = new TextStreamer(gen.tokenizer, {
+            skip_prompt: true,
+            skip_special_tokens: true,
+            callback_function: (chunk) => {
+                tokenCount += 1;
+                completionSpan.textContent += chunk;
+                latestOutputText = prompt + completionSpan.textContent;
+                const elapsed = (performance.now() - t0) / 1000;
+                if (elapsed > 0) {
+                    speedStat.textContent = `${tokenCount} tokens · ${(tokenCount / elapsed).toFixed(1)} tok/s`;
+                }
+            },
+        });
+
+        try {
+            const options = {
+                max_new_tokens: maxNew,
+                streamer,
+            };
+            if (temp > 0) {
+                options.do_sample = true;
+                options.temperature = temp;
+                options.top_k = topK;
+            } else {
+                options.do_sample = false;
+            }
+            const res = await gen(prompt, options);
+            if (!completionSpan.textContent && res?.[0]?.generated_text) {
+                outputBox.textContent = res[0].generated_text;
+                latestOutputText = res[0].generated_text;
+            }
+            copyBtn.disabled = !latestOutputText;
+        } catch (err) {
+            console.error(err);
+            completionSpan.textContent += `\n\n[Error: ${err?.message || err}]`;
+        } finally {
+            isGenerating = false;
+            genBtn.disabled = false;
+            genBtn.textContent = 'Generate';
+        }
+    }
+
+    loadBtn.addEventListener('click', ensureModelLoaded);
+    genBtn.addEventListener('click', runGeneration);
+    copyBtn.addEventListener('click', async () => {
+        if (!latestOutputText) return;
+        await navigator.clipboard.writeText(latestOutputText);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(() => { copyBtn.textContent = 'Copy output'; }, 1400);
+    });
+</script>
