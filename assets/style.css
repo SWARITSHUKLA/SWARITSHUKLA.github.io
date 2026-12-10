@@ -4,6 +4,11 @@
     scroll-behavior: smooth;
 }
 
+html {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #a8a29e; /* Warm stone gray body text */
@@ -13,6 +18,8 @@ body {
     padding: 0;
     font-size: 17px;
     min-height: 100vh;
+    max-width: 100%;
+    overflow-x: clip;
     display: flex;
     flex-direction: column;
 }
@@ -80,6 +87,7 @@ body {
     margin: 0 auto;
     padding: 4rem 1.5rem; /* Generous top/bottom padding */
     width: 100%;
+    min-width: 0;
     flex: 1;
 }
 
@@ -138,6 +146,34 @@ p {
     margin: 0.5em 0 0 0;
     color: #a8a29e; /* Warm stone gray */
     font-size: 0.95rem;
+}
+
+.item-cta-row {
+    margin-top: 0.65rem;
+}
+
+.item-live-link {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    color: #c4bdb1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.item-live-link:hover {
+    color: #F5F0E1;
+}
+
+.item-live-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.item-live-link:hover .item-live-arrow {
+    transform: translateX(3px);
 }
 
 .item-title {
@@ -205,6 +241,9 @@ p {
 .post-content {
     color: #c4bdb1; /* Slightly dimmer warm ivory for reading */
     line-height: 1.8;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 
 /* MathJax display equations: allow horizontal scroll when they overflow */
@@ -255,6 +294,8 @@ p {
     text-underline-offset: 3px;
     text-decoration-color: rgba(255, 255, 255, 0.25);
     transition: text-decoration-color 0.2s ease;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .post-content a:hover {
@@ -301,6 +342,8 @@ pre code {
     padding: 2px 6px;
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 /* Blog List Page */
