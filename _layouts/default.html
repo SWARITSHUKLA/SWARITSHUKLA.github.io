@@ -12,7 +12,13 @@
         gtag('config', 'G-0ZRSJQQH4T');
     </script>
     <meta name="description"
-        content="Swarit Shukla is an AI engineer building machine learning systems and real-world AI applications. He also writes about AI.">
+        content="{% if page.description %}{{ page.description | escape }}{% else %}Swarit Shukla is an AI engineer building machine learning systems and real-world AI applications. He also writes about AI.{% endif %}">
+    <link rel="canonical" href="https://swaritshukla.me{{ page.url | replace:'index.html','' }}">
+    <meta property="og:title" content="{% if page.title %}{{ page.title | escape }} | {% endif %}Swarit Shukla">
+    <meta property="og:description" content="{% if page.description %}{{ page.description | escape }}{% else %}Swarit Shukla is an AI engineer building machine learning systems and real-world AI applications.{% endif %}">
+    <meta property="og:type" content="{% if page.og_type %}{{ page.og_type }}{% else %}website{% endif %}">
+    <meta property="og:url" content="https://swaritshukla.me{{ page.url | replace:'index.html','' }}">
+    {% if page.og_image %}<meta property="og:image" content="https://swaritshukla.me{{ page.og_image }}">{% endif %}
 
     <script type="application/ld+json">
 {

@@ -1,6 +1,9 @@
 ---
 layout: default
-title: GPT-2 (124M)
+title: "Pre-Training GPT-2 (124M) From Scratch in PyTorch & Running It in the Browser"
+description: "How I built and pre-trained a 124M-parameter GPT-2 language model from scratch on 2.5B FineWeb-Edu tokens using an NVIDIA H200 NVL GPU in 99 minutes, benchmarked it against OpenAI's 2019 GPT-2, and quantized it to 8-bit ONNX for in-browser inference."
+og_type: article
+og_image: /assets/gpt2/loss_curve.png
 ---
 
 <div class="gpt2-page">
@@ -102,6 +105,182 @@ title: GPT-2 (124M)
             Quantized to 8-bit ONNX (<code>model_quantized.onnx</code>) for client-side WebAssembly inference via <code>@huggingface/transformers</code>. First load fetches weights directly from Hugging Face into browser Cache Storage; subsequent visits load locally without re-downloading.
         </p>
     </section>
+
+    <article class="post-content gpt2-article">
+        <h2>Why Train a 124M Language Model From Scratch?</h2>
+        <p>
+            Calling <code>from_pretrained("gpt2")</code> takes one line of code, yet treating a pretrained transformer as a black box hides almost everything that makes modern large language model engineering interesting. I wanted to understand every piece of the pre-training loop from random Gaussian noise up to fluent text: how residual variance propagates through a deep decoder, how Chinchilla scaling dictates dataset size, why Tensor Core memory alignment matters, and how to ship an LLM so anyone can run it locally inside a browser tab without paying for inference servers.
+        </p>
+        <p>
+            The interactive playground above isn’t calling an API. The text it generates comes directly from weights initialized with <code>torch.nn.init.normal_</code> and trained for <strong>2,499,805,184 tokens</strong> on a single <strong>NVIDIA H200 NVL</strong> Hopper GPU.
+        </p>
+
+        <h2>Designing the Transformer From First Principles</h2>
+        <p>
+            Under the hood, the model implements OpenAI’s original 124M decoder-only GPT-2 architecture: <strong>12 transformer blocks</strong>, <strong>12 attention heads</strong> per block, an embedding width of <strong>768</strong> (64 dimensions per head), and a <strong>1024-token context window</strong>. Instead of applying LayerNorm after residual additions, each block normalizes inputs beforehand (pre-norm):
+        </p>
+        <p>
+            $$x \leftarrow x + \operatorname{Attention}(\operatorname{LN}_1(x)), \qquad x \leftarrow x + \operatorname{MLP}(\operatorname{LN}_2(x))$$
+        </p>
+        <p>
+            Three small implementation details make a disproportionate difference during real training:
+        </p>
+        <ul>
+            <li><strong>Tied embeddings &amp; output head:</strong> Sharing the same parameter matrix between the input token embeddings (<code>wte</code>) and the final linear language-modeling head (<code>lm_head</code>) cuts roughly 38.6M redundant parameters and stabilizes early optimization, leaving <strong>124,475,904 trainable parameters</strong>.</li>
+            <li><strong>Residual variance scaling:</strong> Because 12 blocks add 24 residual streams onto the main path, output projections (<code>c_proj</code>) are initialized with standard deviation $\sigma = \frac{0.02}{\sqrt{2 \cdot N_{\text{layers}}}}$ so activation variance stays controlled at step 0 instead of growing with depth.</li>
+            <li><strong>Tensor Core vocabulary padding:</strong> GPT-2’s BPE tokenizer defines <code>50,257</code> tokens—an awkward prime-adjacent shape for GPU matrix kernels. Padding the embedding table up to <code>50,304</code> (divisible by <code>128</code>) lets CUDA Tensor Cores execute cleanly aligned GEMMs during both training and cross-entropy loss calculation, with those extra 47 rows sliced back off cleanly at export time.</li>
+        </ul>
+
+        <h2>From a 964K-Token Prototype to Chinchilla-Optimal 2.5B Tokens</h2>
+        <p>
+            My earliest local experiments on Apple Silicon tokenized just under a million tokens of fantasy novels (~964K tokens). On that tiny corpus, a 124M-parameter network has over 128× more parameters than training tokens—meaning it memorizes paragraphs verbatim within a handful of epochs without ever learning broad world knowledge or grammar.
+        </p>
+        <p>
+            According to the <strong>Chinchilla compute-optimal scaling law</strong>, a model of $N$ parameters needs roughly $D \approx 20N$ training tokens to balance model capacity against compute budget:
+        </p>
+        <p>
+            $$D_{\text{optimal}} \approx 20 \times 124.5\text{M} \approx 2.49\text{ billion tokens}$$
+        </p>
+        <p>
+            To hit that mark without wasting terabytes of disk on uncurated web scrapes, I pulled the first four Parquet shards of Hugging Face’s <strong>FineWeb-Edu</strong> (<code>sample-10BT</code>)—a Common Crawl subset filtered by educational-quality classifiers—streamed one Parquet file at a time, prepended GPT-2’s <code>&lt;|endoftext|&gt;</code> separator (<code>50256</code>) before every document, and packed the result into <strong>26 binary <code>uint16</code> shards</strong> (2.50B training tokens + 100M held-out validation tokens).
+        </p>
+
+        <h2>Hardware Choices, Constraints &amp; Training on an NVIDIA H200 NVL</h2>
+        <p>
+            Evaluating hardware options for a 2.5B-token pre-training run reveals a classic distinction between <strong>memory capacity</strong> and <strong>compute utilization</strong>. On a 24 GB card like an RTX 3090 or NVIDIA L4, this workload takes roughly 13–20 hours; on an RTX 4090 or RTX 5090, roughly 4–7.5 hours. Due to regional cloud availability during provisioning, I rented a single <strong>NVIDIA H200 NVL</strong> (141 GB HBM3e, 600 W TDP, CUDA 12.8 / PyTorch 2.11).
+        </p>
+        <p>
+            Once training started with <code>bfloat16</code> mixed precision, <code>torch.compile</code>, TF32 matrix multiplication, FlashAttention via <code>scaled_dot_product_attention</code>, and fused <code>AdamW</code>, the live telemetry illustrated a point that often surprises people looking at GPU dashboards:
+        </p>
+
+        <figure class="gpt2-figure">
+            <img src="{{ '/assets/gpt2/h200_terminal_gpu_proof.png' | relative_url }}" alt="SSH terminal output and nvidia-smi telemetry showing GPT-2 124M pre-training running on an NVIDIA H200 NVL at 99% GPU utilization and 593W power draw">
+            <figcaption>Live SSH capture mid-run: <code>NVIDIA H200 NVL</code> pinned at 99% compute utilization and 593 W / 600 W while occupying 54.4 GB (38%) of HBM3e memory.</figcaption>
+        </figure>
+
+        <p>
+            Even though only <strong>54.4 GB of 143.8 GB VRAM (38%)</strong> was occupied at micro-batch size <code>B = 64, T = 1024</code> (accumulated across 8 micro-steps for an effective batch of <code>524,288</code> tokens per optimizer step), the GPU was already pulling <strong>586–593 W out of 600 W</strong> at <strong>98–99% utilization</strong>. In other words, we were <strong>compute- and power-bound, not VRAM-bound</strong>—doubling batch size to consume more memory would not have accelerated training.
+        </p>
+        <p>
+            While an H100 shares the same Hopper compute die (and would also handle a 124M model easily if available), the H200 NVL still offered two practical advantages over standard H100 PCIe/NVL cards: <strong>4.8 TB/s of HBM3e bandwidth</strong> (accelerating memory-bound <code>LayerNorm</code>, optimizer updates, and the <code>(64, 1024, 50304)</code> cross-entropy logits tensor) and <strong>600 W thermal headroom</strong> that prevented power throttling over the full 99-minute run.
+        </p>
+
+        <h2>Per-Step Validation Tracking &amp; Convergence</h2>
+        <p>
+            Most pre-training scripts only check validation loss every 250 or 500 steps because running a full 20-batch validation sweep after every iteration would nearly double GPU rental costs (~80% overhead). To capture a true step-by-step validation curve without blowing up the bill, I updated <code>DataLoaderLite.reset()</code> to keep the 200 MB validation shard resident in RAM instead of re-reading it from disk, and evaluated 2 fixed validation micro-batches (<code>131,072</code> tokens) after every single step—keeping evaluation overhead down to roughly <strong>~8%</strong>.
+        </p>
+
+        <figure class="gpt2-figure">
+            <img src="{{ '/assets/gpt2/loss_curve.png' | relative_url }}" alt="Train and validation cross-entropy loss curve of GPT-2 124M trained on 2.5B FineWeb-Edu tokens showing smooth convergence from 10.94 to 3.2881">
+            <figcaption>Full 4,768-step trajectory (left) and zoomed convergence window (right). Cosine learning rate decay (<code>6e-4</code> → <code>6e-5</code> after a 150-step warmup) carries validation loss cleanly down to <code>3.2881</code> with zero overfitting.</figcaption>
+        </figure>
+
+        <p>
+            Across <strong>99.0 minutes</strong> at a median throughput of <strong>429,821 tokens/sec</strong> (~1.22 seconds per step including validation), the optimization went through three clear regimes:
+        </p>
+        <ol>
+            <li><strong>Token frequency calibration (0 → 375M tokens):</strong> Loss plunges from random initialization (<code>10.9393</code> ≈ $\ln 50304$) down to <code>4.2149</code> in the first 15 minutes as the embedding matrix learns token unigram and bigram priors.</li>
+            <li><strong>Peak-LR syntax formation (375M → 1.52B tokens):</strong> Driven near the <code>6e-4</code> peak learning rate, validation loss drops through <code>3.7045</code> (30 min) and <code>3.5183</code> (45 min) to <code>3.4152</code> (60 min) as attention heads specialize in clause structure and factual associations.</li>
+            <li><strong>Cosine annealing refinement (1.52B → 2.50B tokens):</strong> As learning rate decays smoothly toward <code>6e-5</code>, validation loss tightens past <code>3.3409</code> (75 min) and <code>3.3039</code> (90 min), finishing at <strong><code>3.2881</code></strong> at step <code>4,767</code>—crossing below the <code>3.29</code> milestone.</li>
+        </ol>
+
+        <h2>Comparing Against OpenAI’s Original 2019 GPT-2 (124M)</h2>
+        <p>
+            Once weights were back on my laptop, I benchmarked the final checkpoint head-to-head against OpenAI’s official 124M <code>gpt2</code> weights on the exact same held-out FineWeb-Edu validation data (using identical <code>B = 4, T = 1024</code> <code>bfloat16</code> evaluation):
+        </p>
+
+        <div class="gpt2-table-wrap">
+            <table class="gpt2-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Our Pre-Trained Model</th>
+                        <th>OpenAI GPT-2 (2019)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Corpus &amp; Token Budget</strong></td>
+                        <td>FineWeb-Edu (<code>2.50B</code> tokens, 1 epoch)</td>
+                        <td>WebText (~40 GB, multi-epoch)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Training Stack</strong></td>
+                        <td>PyTorch 2.11 · <code>bfloat16</code> · <code>torch.compile</code> (99 min)</td>
+                        <td>TensorFlow · FP32 on Cloud TPU pods (days)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Val Loss (131K tokens)</strong></td>
+                        <td><strong><code>3.2878</code></strong> (PPL <code>26.78</code>)</td>
+                        <td><strong><code>3.2613</code></strong> (PPL <code>26.08</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Val Loss (524K tokens)</strong></td>
+                        <td><strong><code>3.3075</code></strong> (PPL <code>27.32</code>)</td>
+                        <td><strong><code>3.2589</code></strong> (PPL <code>26.02</code>)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>
+            On a single Chinchilla-optimal pass of 2.5B tokens, our model lands within <strong>0.0265 cross-entropy loss</strong> (~0.7 perplexity) of OpenAI’s multi-epoch checkpoint on the 131K evaluation window. Just as striking is the qualitative difference when both models complete a neutral prompt like <code>"the sky is"</code> (<code>seed = 42</code>, <code>top_k = 50</code>): OpenAI’s WebText checkpoint occasionally leaks raw JavaScript brackets and Wikipedia boilerplate (<code>"the sky is blue\"]); }\n\nSee also\n\nWikipedia..."</code>), whereas FineWeb-Edu’s clean filtering produces coherent astronomy and educational prose right out of the box.
+        </p>
+
+        <h2>Deploying to the Browser With 8-Bit ONNX &amp; Transformers.js</h2>
+        <p>
+            Finishing training left one last problem: a <code>548 MB</code> PyTorch checkpoint isn’t practical for visitors on a static portfolio site, and Hugging Face’s free tier no longer hosts Python Gradio servers without a PRO plan. To run GPT-2 right on this page for free, I built a three-step export pipeline:
+        </p>
+        <ol>
+            <li><strong>PyTorch → Hugging Face Safetensors:</strong> Sliced the padded <code>50,304</code> vocabulary rows back down to <code>50,257</code>, transposed the four linear layers (<code>c_attn</code>, <code>c_proj</code>, <code>c_fc</code>) back to HF’s <code>Conv1D</code> convention, and verified <strong><code>0.00e+00</code> maximum logit difference</strong> against the raw PyTorch checkpoint.</li>
+            <li><strong>ONNX Export + 8-Bit Dynamic Quantization:</strong> Traced an autoregressive graph with KV-cache inputs and outputs via Hugging Face <code>optimum</code> (<code>text-generation-with-past</code>), then dynamically quantized <code>MatMul</code> and <code>Gather</code> weights to <code>uint8</code>, shrinking the browser download to <strong>164.05 MB</strong> (<code>onnx/model_quantized.onnx</code>).</li>
+            <li><strong>Zero-Backend Client Caching:</strong> Hugging Face Hub hosts the quantized ONNX file with CORS enabled for <code>swaritshukla.me</code>. When you click <em>Load Model</em> above, <code>@huggingface/transformers</code> downloads the weights once into your browser’s Cache Storage and streams generated tokens locally over WebAssembly via <code>TextStreamer</code>.</li>
+        </ol>
+
+        <h2>Resources &amp; Source Code</h2>
+        <ul>
+            <li><strong>Training code, data prep &amp; logs:</strong> <a href="https://github.com/SWARITSHUKLA/GPT-2" target="_blank" rel="noopener noreferrer">github.com/SWARITSHUKLA/GPT-2</a></li>
+            <li><strong>Model weights (PyTorch Safetensors + 8-bit ONNX):</strong> <a href="https://huggingface.co/SWARITSHUKLA/gpt2-124m-fineweb-edu" target="_blank" rel="noopener noreferrer">huggingface.co/SWARITSHUKLA/gpt2-124m-fineweb-edu</a></li>
+            <li><strong>Standalone Hugging Face Static Space:</strong> <a href="https://huggingface.co/spaces/SWARITSHUKLA/gpt2-124m-fineweb-edu-demo" target="_blank" rel="noopener noreferrer">huggingface.co/spaces/SWARITSHUKLA/gpt2-124m-fineweb-edu-demo</a></li>
+        </ul>
+    </article>
+
+    <aside class="support-card" aria-label="Support Swarit">
+        <h3 class="support-card-title">Enjoyed reading &amp; running it?</h3>
+        <p class="support-card-text">
+            Building and training models from scratch takes real GPU hours and plenty of debugging. If you found this write-up or browser demo interesting, feel free to explore the code on GitHub or support future experiments with a coffee.
+        </p>
+        <div class="support-card-action">
+            <a href="https://buymeacoffee.com/swaritshukla" target="_blank" rel="noopener noreferrer" class="support-btn">
+                <svg class="support-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.16-.783-1.619A4.184 4.184 0 0 0 16.141 3H4.59C3.16 3 2 4.16 2 5.59v9.82c0 2.24 1.86 4.09 4.13 4.09h8.8c2.14 0 3.91-1.62 4.11-3.75l1.176-7.854c.168-.788.168-1.611 0-2.399l-.001.918zm-2.096 1.834l-.84 5.617a2.44 2.44 0 0 1-2.44 2.21H6.13c-1.35 0-2.45-1.1-2.45-2.45V5.59c0-.51.41-.92.92-.92h11.55c.48 0 .9.37.95.85l.02.13.84 2.599zM20 10.5a2.5 2.5 0 0 1-2.5 2.5v-5a2.5 2.5 0 0 1 2.5 2.5z"/>
+                </svg>
+                <span>buy me a coffee ↗</span>
+            </a>
+            <span class="support-card-subtext">Thanks for stopping by and trying out a 124M model directly in your browser.</span>
+        </div>
+    </aside>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://swaritshukla.me/gpt2/"
+      },
+      "headline": "Pre-Training GPT-2 (124M) From Scratch in PyTorch & Running It in the Browser",
+      "description": "How I built and pre-trained a 124M-parameter GPT-2 language model from scratch on 2.5B FineWeb-Edu tokens using an NVIDIA H200 NVL GPU in 99 minutes, benchmarked it against OpenAI's 2019 GPT-2, and quantized it to 8-bit ONNX for in-browser inference.",
+      "image": "https://swaritshukla.me/assets/gpt2/loss_curve.png",
+      "datePublished": "2026-12-10",
+      "author": {
+        "@type": "Person",
+        "name": "Swarit Shukla",
+        "url": "https://swaritshukla.me"
+      },
+      "keywords": ["GPT-2", "124M parameters", "PyTorch pre-training", "FineWeb-Edu", "NVIDIA H200 NVL", "Chinchilla scaling", "ONNX quantization", "Transformers.js"]
+    }
+    </script>
 </div>
 
 <style>
@@ -377,6 +556,75 @@ title: GPT-2 (124M)
         background: rgba(255, 255, 255, 0.05);
         padding: 1px 5px;
         border-radius: 4px;
+    }
+    .gpt2-article {
+        margin-top: 3rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 1.5rem;
+    }
+    .gpt2-article h2 {
+        margin-top: 2.5em;
+        margin-bottom: 0.85em;
+        font-size: 1.35rem;
+    }
+    .gpt2-article h2:first-child {
+        margin-top: 0.5rem;
+    }
+    .gpt2-article ul,
+    .gpt2-article ol {
+        padding-left: 1.35rem;
+        margin: 1rem 0 1.4rem 0;
+    }
+    .gpt2-article li {
+        margin-bottom: 0.65rem;
+    }
+    .gpt2-figure {
+        margin: 1.75rem 0;
+        padding: 0.9rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+    }
+    .gpt2-figure img {
+        margin: 0;
+        border-radius: 6px;
+        width: 100%;
+    }
+    .gpt2-figure figcaption {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.78rem;
+        color: #857F78;
+        margin-top: 0.7rem;
+        line-height: 1.5;
+    }
+    .gpt2-table-wrap {
+        overflow-x: auto;
+        margin: 1.5rem 0;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.015);
+    }
+    .gpt2-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        text-align: left;
+    }
+    .gpt2-table th,
+    .gpt2-table td {
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        vertical-align: top;
+    }
+    .gpt2-table th {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.78rem;
+        color: #F5F0E1;
+        background: rgba(255, 255, 255, 0.04);
+        font-weight: 500;
+    }
+    .gpt2-table tr:last-child td {
+        border-bottom: none;
     }
     @media (max-width: 600px) {
         .gpt2-controls {
