@@ -17,4 +17,4 @@ These notes cover core concepts in fine-tuning large language models:
 - **LLM Evaluation & Benchmarks**: Precision, recall, and F1 computation for ROUGE-1, ROUGE-2, and ROUGE-L, along with capability benchmarks such as SWE-Bench.
 - **Parameter-Efficient Fine-Tuning (PEFT)**: Training a small subset of parameters or lightweight new modules while keeping base model weights frozen to reduce memory and compute overhead.
 - **LoRA (Low-Rank Adaptation)**: Decomposing weight updates into low-rank trainable matrices $A$ and $B$ ($y = Wx + \frac{\alpha}{r}BAx$) while keeping the original weight matrix $W$ frozen.
-- **Soft Prompting**: Prepending learnable virtual tokens to input prompts so attention mechanisms steer model outputs without modifying base model weights.
+- **Soft Prompting**: Prepending learnable virtual tokens to input prompts—freezing all base model weights and updating only the new token embeddings—so attention mechanisms steer model outputs.
