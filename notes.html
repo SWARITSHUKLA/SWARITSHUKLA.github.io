@@ -10,6 +10,7 @@ title: Notes
     <div class="blog-tabs notes-tabs" role="tablist" aria-label="Note categories">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="cat-dl" onclick="showCategory('cat-dl', this)">Deep Learning</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="cat-genai" onclick="showCategory('cat-genai', this)">Gen AI</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="cat-inference" onclick="showCategory('cat-inference', this)">Inference Engineering</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="cat-ml" onclick="showCategory('cat-ml', this)">Machine Learning</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="cat-math" onclick="showCategory('cat-math', this)">Mathematics</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="cat-systems" onclick="showCategory('cat-systems', this)">Systems</button>
@@ -80,6 +81,47 @@ title: Notes
         </ul>
         {% else %}
         <p class="empty-category-msg">No Gen AI notes uploaded yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Inference Engineering -->
+    <div id="cat-inference" class="category-block" style="display: none;">
+        {% assign ie_notes = site.notes | where: "category", "inference-engineering" | sort: 'date' | reverse %}
+        {% assign ie_pages = 0 %}
+        {% for n in ie_notes %}
+          {% if n.pages %}
+            {% assign ie_pages = ie_pages | plus: n.pages %}
+          {% endif %}
+        {% endfor %}
+        <p class="category-desc">Video lectures, transcripts, benchmarks, and notes on serving LLMs efficiently · {{ ie_notes.size }} {% if ie_notes.size == 1 %}episode{% else %}episodes{% endif %}{% if ie_pages > 0 %} · {{ ie_pages }} pages total{% endif %}</p>
+        {% if ie_notes.size > 0 %}
+        <ul class="item-list">
+            {% for note in ie_notes %}
+            <li>
+                <div class="note-header-row">
+                    <a href="{{ note.url | relative_url }}" class="item-title">{{ note.title }}</a>
+                    <div class="note-header-actions">
+                        {% if note.episode %}
+                        <span class="note-page-pill">{{ note.episode }}</span>
+                        {% endif %}
+                        {% if note.duration %}
+                        <span class="note-page-pill">{{ note.duration }}</span>
+                        {% elsif note.pages %}
+                        <span class="note-page-pill">{{ note.pages }} pages</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="post-date-inline">{{ note.date | date: "%B %-d, %Y" }}</p>
+                {% if note.description %}
+                <p>{{ note.description }}</p>
+                {% elsif note.excerpt %}
+                <p>{{ note.excerpt | strip_html | truncatewords: 22 }}</p>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-category-msg">No inference engineering notes uploaded yet.</p>
         {% endif %}
     </div>
 
@@ -187,7 +229,7 @@ title: Notes
 </section>
 
 <script>
-    function showCategory(categoryId, btnElement) {
+    function showCategory(categoryId, btnElement, updateHash) {
         document.querySelectorAll('.category-block').forEach(el => el.style.display = 'none');
         var target = document.getElementById(categoryId);
         if (target) target.style.display = 'block';
@@ -200,5 +242,16 @@ title: Notes
         btnElement.classList.add('active');
         btnElement.setAttribute('aria-selected', 'true');
         btnElement.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+        if (updateHash !== false && history.replaceState) {
+            history.replaceState(null, '', '#' + categoryId);
+        }
     }
+
+    (function () {
+        var hash = window.location.hash.replace('#', '');
+        if (!hash) return;
+        var btn = document.querySelector('.notes-tabs .tab-btn[aria-controls="' + hash + '"]');
+        if (btn) showCategory(hash, btn, false);
+    })();
 </script>

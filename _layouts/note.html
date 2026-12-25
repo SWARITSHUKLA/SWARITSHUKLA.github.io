@@ -3,21 +3,63 @@ layout: default
 ---
 <section class="blog-post note-detail">
   <div class="back-link">
-    <a href="/notes.html">← Back to Notes</a>
+    <a href="{{ page.back_url | default: '/notes.html' }}">← {{ page.back_label | default: 'Back to Notes' }}</a>
   </div>
   <h1>{{ page.title }}</h1>
   <div class="note-meta">
     <span class="post-date-inline">{{ page.date | date: "%B %-d, %Y" }}</span>
-    {% if page.pages %}
+    {% if page.duration %}
+    <span class="note-page-pill">{{ page.duration }}</span>
+    {% elsif page.pages %}
     <span class="note-page-pill">{{ page.pages }} pages</span>
     {% endif %}
-    {% if page.category %}
+    {% if page.series_label %}
+    <span class="tech-tag">{{ page.series_label }}</span>
+    {% elsif page.category %}
     <span class="tech-tag">{{ page.category }}</span>
     {% endif %}
   </div>
 
   {% if page.description %}
   <p class="note-description">{{ page.description }}</p>
+  {% endif %}
+
+  {% if page.youtube_id %}
+  <div class="video-card episode-player-card" id="episode-player-card" data-video-id="{{ page.youtube_id }}" data-video-title="{{ page.title | escape }}">
+    <div class="video-stage" id="episode-video-stage">
+      <button type="button" class="video-facade" id="episode-play-btn" aria-label="Play video: {{ page.title | escape }}">
+        <img
+          src="https://i.ytimg.com/vi/{{ page.youtube_id }}/maxresdefault.jpg"
+          onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{{ page.youtube_id }}/hqdefault.jpg';"
+          alt="{{ page.title | escape }} by Swarit Shukla"
+          class="video-thumb"
+          decoding="async"
+          width="1280"
+          height="720"
+        >
+        <span class="video-scrim" aria-hidden="true"></span>
+        <span class="video-overlay-bar">
+          <span class="video-play-pill">
+            <svg class="video-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/>
+            </svg>
+            <span>Watch lecture</span>
+          </span>
+          {% if page.duration %}
+          <span class="video-duration-pill">{{ page.duration }}</span>
+          {% endif %}
+        </span>
+      </button>
+    </div>
+    <div class="episode-toolbar">
+      <a href="https://www.youtube.com/watch?v={{ page.youtube_id }}" target="_blank" rel="noopener noreferrer" class="pdf-pill-link">youtube ↗</a>
+      {% if page.repo_url %}
+      <a href="{{ page.repo_url }}" target="_blank" rel="noopener noreferrer" class="pdf-pill-link">github repo ↗</a>
+      {% endif %}
+      <a href="#timestamps" class="pdf-pill-link">timestamps ↓</a>
+      <a href="#transcript" class="pdf-pill-link">transcript ↓</a>
+    </div>
+  </div>
   {% endif %}
 
   {% if page.pdf %}
@@ -44,9 +86,9 @@ layout: default
 
   <!-- Heartwarming Buy Me a Coffee Support Section -->
   <aside class="support-card" aria-label="Support the Notes">
-    <h3 class="support-card-title">Enjoyed the notes?</h3>
+    <h3 class="support-card-title">{% if page.youtube_id %}Enjoyed the lecture &amp; notes?{% else %}Enjoyed the notes?{% endif %}</h3>
     <p class="support-card-text">
-      I spend countless hours handcrafting these notes—breaking down complex math, architectures, and algorithms into visual, intuitive summaries. If they made your learning journey a little smoother or saved you study time, consider supporting me so I can keep expanding this open library and continue my journey.
+      {% if page.youtube_id %}I spend hours breaking down how LLMs are actually served—running local benchmarks, writing explanations, and putting together companion transcripts and code. If this episode made inference engineering click or saved you study time, consider supporting me so I can keep making more episodes in this series.{% else %}I spend countless hours handcrafting these notes—breaking down complex math, architectures, and algorithms into visual, intuitive summaries. If they made your learning journey a little smoother or saved you study time, consider supporting me so I can keep expanding this open library and continue my journey.{% endif %}
     </p>
     <div class="support-card-action">
       <a href="https://buymeacoffee.com/swaritshukla" target="_blank" rel="noopener noreferrer" class="support-btn">
@@ -59,6 +101,82 @@ layout: default
     </div>
   </aside>
 
+  {% if page.youtube_id %}
+  <script>
+    (function () {
+      var card = document.getElementById('episode-player-card');
+      if (!card) return;
+      var videoId = card.dataset.videoId;
+      var videoTitle = card.dataset.videoTitle;
+      var stage = document.getElementById('episode-video-stage');
+      var playBtn = document.getElementById('episode-play-btn');
+      var iframe = null;
+
+      function buildEmbedUrl(startSeconds) {
+        var params = new URLSearchParams({ autoplay: '1', rel: '0' });
+        if (startSeconds > 0) params.set('start', String(startSeconds));
+        return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?' + params.toString();
+      }
+
+      function playAt(seconds) {
+        var src = buildEmbedUrl(seconds || 0);
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.className = 'video-iframe';
+          iframe.title = videoTitle;
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          iframe.allowFullscreen = true;
+          iframe.src = src;
+          stage.replaceChildren(iframe);
+          stage.classList.add('is-playing');
+        } else {
+          iframe.src = src;
+        }
+      }
+
+      if (playBtn) {
+        playBtn.addEventListener('click', function () {
+          playAt(0);
+        });
+      }
+
+      document.querySelectorAll('[data-seek]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          var seconds = Number(el.dataset.seek || 0);
+          document.querySelectorAll('.episode-ts-item.is-active').forEach(function (item) {
+            item.classList.remove('is-active');
+          });
+          var parentItem = el.closest('.episode-ts-item');
+          if (parentItem) parentItem.classList.add('is-active');
+          playAt(seconds);
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "{{ page.title | escape }}",
+    "url": "https://swaritshukla.me{{ page.url | relative_url }}",
+    "description": "{{ page.description | default: page.excerpt | strip_html | strip_newlines | truncate: 220 | escape }}",
+    "thumbnailUrl": "https://i.ytimg.com/vi/{{ page.youtube_id }}/maxresdefault.jpg",
+    "uploadDate": "{{ page.upload_date | default: page.date | date_to_xmlschema }}",
+    {% if page.duration_iso %}"duration": "{{ page.duration_iso }}",{% endif %}
+    "embedUrl": "https://www.youtube-nocookie.com/embed/{{ page.youtube_id }}",
+    "contentUrl": "https://www.youtube.com/watch?v={{ page.youtube_id }}",
+    "author": {
+      "@type": "Person",
+      "name": "Swarit Shukla",
+      "url": "https://swaritshukla.me"
+    }
+  }
+  </script>
+  {% else %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -74,4 +192,5 @@ layout: default
     }
   }
   </script>
+  {% endif %}
 </section>

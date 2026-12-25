@@ -389,6 +389,7 @@ pre code {
 
 /* The notes categories stay on one row and can be swiped on narrow screens. */
 .notes-tabs {
+    gap: 14px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
@@ -403,6 +404,7 @@ pre code {
 
 .notes-tabs .tab-btn {
     flex: 0 0 auto;
+    font-size: 0.82rem;
     white-space: nowrap;
     scroll-snap-align: start;
 }
@@ -982,7 +984,16 @@ mjx-container:not([display="true"]) {
     margin-bottom: 1.5rem;
     display: flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+}
+
+.note-meta .post-date-inline {
+    margin: 0;
+}
+
+.note-meta .tech-tag {
+    margin-left: 0;
 }
 
 .note-description {
@@ -1074,6 +1085,287 @@ mjx-container:not([display="true"]) {
 
 .note-additional-content {
     margin-top: 2rem;
+}
+
+/* =========================================
+   EPISODE / VIDEO LECTURE NOTE STYLING
+   ========================================= */
+.episode-player-card {
+    margin-bottom: 2.25rem;
+}
+
+.episode-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0.9rem 1.2rem;
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.note-detail .post-content blockquote {
+    margin: 1.5rem 0;
+    padding: 0.85rem 1.15rem;
+    border-left: 2px solid rgba(200, 150, 80, 0.55);
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 0 8px 8px 0;
+    color: #c4bdb1;
+    font-size: 0.95rem;
+}
+
+.note-detail .post-content blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.note-detail .post-content h2 {
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 1.35rem;
+}
+
+.episode-timestamps {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 2rem 0;
+}
+
+.episode-ts-item {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.65rem;
+    padding: 0.48rem 0.7rem;
+    margin: 0 -0.7rem;
+    border-radius: 6px;
+    border-left: 2px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.episode-ts-item:hover {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.episode-ts-item.is-active {
+    background: rgba(200, 150, 80, 0.1);
+    border-left-color: #c89650;
+}
+
+.episode-ts-link {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    color: #c8a97e !important;
+    text-decoration: none !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.episode-ts-link:hover {
+    color: #F5F0E1 !important;
+}
+
+.episode-ts-title {
+    color: #d6d0c4 !important;
+    text-decoration: none !important;
+    font-size: 0.96rem;
+    line-height: 1.45;
+}
+
+.episode-ts-title:hover {
+    color: #F5F0E1 !important;
+}
+
+.episode-formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.9rem;
+    margin: 1.25rem 0 1.75rem 0;
+}
+
+.episode-formula-card {
+    padding: 1rem 1.1rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.episode-formula-card h4 {
+    margin: 0 0 0.45rem 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #F5F0E1;
+}
+
+.episode-formula-card p {
+    margin: 0.35rem 0 0 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #a8a29e;
+}
+
+.episode-formula-card mjx-container[display="true"] {
+    margin: 0.25rem 0;
+    padding: 0.2rem 0;
+}
+
+.benchmark-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.25rem 0 1.75rem 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    -webkit-overflow-scrolling: touch;
+}
+
+.benchmark-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.benchmark-table-wrap th,
+.benchmark-table-wrap td {
+    padding: 0.56rem 0.5rem;
+    text-align: right;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.benchmark-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0 1rem 0;
+}
+
+.benchmark-summary-card {
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.benchmark-summary-title {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    color: #F5F0E1;
+    margin-bottom: 0.25rem;
+}
+
+.benchmark-summary-stats {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.76rem;
+    color: #a8a29e;
+    font-variant-numeric: tabular-nums;
+}
+
+.benchmark-table-wrap th:first-child,
+.benchmark-table-wrap td:first-child,
+.benchmark-table-wrap th:nth-child(2),
+.benchmark-table-wrap td:nth-child(2) {
+    text-align: left;
+}
+
+.benchmark-table-wrap th {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.73rem;
+    font-weight: 500;
+    color: #e2dcd0;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.benchmark-table-wrap tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.benchmark-table-wrap tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.benchmark-figure {
+    margin: 1.5rem 0 2rem 0;
+    padding: 0.85rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+}
+
+.benchmark-figure img {
+    margin: 0 auto !important;
+    border-radius: 6px;
+}
+
+.benchmark-figure figcaption {
+    margin-top: 0.65rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: #857F78;
+    text-align: center;
+}
+
+.transcript-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.08rem;
+    line-height: 1.4;
+    scroll-margin-top: 5.5rem;
+}
+
+.transcript-time-btn {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #c8a97e;
+    background: rgba(200, 150, 80, 0.08);
+    border: 1px solid rgba(200, 150, 80, 0.25);
+    border-radius: 9999px;
+    padding: 2px 9px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    flex-shrink: 0;
+}
+
+.transcript-time-btn:hover {
+    background: #c89650;
+    border-color: #c89650;
+    color: #0a0a0a !important;
+}
+
+.transcript-speaker {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem;
+    color: #857F78;
+    margin: -0.35rem 0 0.85rem 0;
+}
+
+.transcript-note {
+    font-size: 0.88rem;
+    color: #857F78;
+    font-style: italic;
+}
+
+@media (max-width: 600px) {
+    .episode-toolbar {
+        padding: 0.8rem 1rem;
+    }
+    .episode-ts-item {
+        grid-template-columns: 3.85rem minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+    .transcript-heading {
+        font-size: 1.02rem;
+    }
 }
 
 @media (max-width: 600px) {
