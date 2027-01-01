@@ -55,8 +55,8 @@ Before jumping into optimizations like batching, quantization, caching, or multi
   </div>
   <div class="episode-formula-card">
     <h4>Perceived Tokens/sec (Per User)</h4>
-    $$\text{Perceived TPS} = \frac{n}{t \cdot T}$$
-    <p>Effective generation speed seen by a single user when $T$ users share the same batch.</p>
+    $$\text{Perceived TPS} = \frac{1}{\text{avg ITL}}$$
+    <p>Effective speed seen by a single user. (The video's $\frac{n}{t \cdot T}$ shortcut only holds if every user generates the exact same token count.)</p>
   </div>
   <div class="episode-formula-card">
     <h4>Inter-Token Latency (ITL)</h4>
@@ -232,6 +232,10 @@ Now, how is **perceived tokens per second** different? Perceived tokens per seco
 $$\text{Perceived TPS} = \frac{n}{t \cdot T}$$
 
 where you can think of $T$ as the number of users.
+
+> **Correction (`05:34`):** Defining perceived TPS as $\frac{n}{t \cdot T}$ only holds if every user in the batch generates the exact same number of tokens. In general, the more accurate formula (also shown at the bottom of the slide) is:
+>
+> $$\text{Perceived TPS} = \frac{1}{\text{avg ITL}}$$
 
 <h3 id="t-0550" class="transcript-heading"><button type="button" class="transcript-time-btn" data-seek="350">05:50</button><span>Inter-Token Latency (ITL)</span></h3>
 
