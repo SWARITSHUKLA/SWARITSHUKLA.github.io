@@ -18,13 +18,13 @@ layout: default
         <a href="https://www.youtube.com/@SwaritShukla" class="section-meta-link" target="_blank" rel="noopener noreferrer">@SwaritShukla ↗</a>
     </div>
 
-    <article class="video-card" data-video-id="w2h5vQWBxXU" data-video-title="LLM Inference Metrics: TTFT, Tokens/sec | Inference Engineering 1">
+    <article class="video-card" data-video-id="M0mGTuamlIA" data-video-title="LLM Inference bottlenecks &amp; Mechanisms (Prefill and Decode) | Inference engineering 2">
         <div class="video-stage" id="video-stage">
-            <button type="button" class="video-facade" id="video-play-btn" aria-label="Play video: LLM Inference Metrics: TTFT, Tokens/sec | Inference Engineering 1">
+            <button type="button" class="video-facade" id="video-play-btn" aria-label="Play video: LLM Inference bottlenecks &amp; Mechanisms (Prefill and Decode) | Inference engineering 2">
                 <img
-                    src="https://i.ytimg.com/vi/w2h5vQWBxXU/maxresdefault.jpg"
-                    onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/w2h5vQWBxXU/hqdefault.jpg';"
-                    alt="LLM Inference Metrics: TTFT, Tokens/sec | Inference Engineering 1 by Swarit Shukla"
+                    src="https://i.ytimg.com/vi/M0mGTuamlIA/maxresdefault.jpg"
+                    onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/M0mGTuamlIA/hqdefault.jpg';"
+                    alt="LLM Inference bottlenecks &amp; Mechanisms (Prefill and Decode) | Inference engineering 2 by Swarit Shukla"
                     class="video-thumb"
                     decoding="async"
                     width="1280"
@@ -38,27 +38,27 @@ layout: default
                         </svg>
                         <span>Watch video</span>
                     </span>
-                    <span class="video-duration-pill">13:32</span>
+                    <span class="video-duration-pill">21:49</span>
                 </span>
             </button>
         </div>
 
         <div class="video-body">
             <div class="video-meta-row">
-                <span class="tech-tag">Inference Engineering · Ep. 1</span>
-                <span class="video-meta-date">Dec 24, 2026</span>
+                <span class="tech-tag">Inference Engineering · Ep. 2</span>
+                <span class="video-meta-date">Jan 1, 2027</span>
             </div>
 
-            <h3 class="video-title">LLM Inference Metrics: TTFT, Tokens/sec</h3>
+            <h3 class="video-title">LLM Inference Bottlenecks &amp; Mechanisms (Prefill and Decode)</h3>
             <p class="video-desc">
-                My first YouTube video—breaking down inference engineering (runtime vs. infrastructure), <span class="highlight">TTFT</span>, total &amp; perceived <span class="highlight">tokens/sec</span>, <span class="highlight">ITL</span>, latency percentiles (P50–P99), and end-to-end latency. Includes live ChatGPT demos and a real benchmark comparing GPT-2 (124M) and Qwen3 (1.7B) on a 10-core M4 GPU.
+                Breaking down how LLM inference actually works and what bottlenecks it on real GPUs—tokenization (with a Tiktokenizer demo), <span class="highlight">prefill vs. decode</span>, the Transformer stack &amp; Mixture of Experts, NVIDIA H100 SXM compute vs. HBM3 bandwidth, <span class="highlight">arithmetic intensity</span>, the <span class="highlight">roofline model</span>, batching, and the <span class="highlight">KV cache</span> VRAM ceiling.
             </p>
 
             <div class="video-actions">
-                <a href="https://www.youtube.com/watch?v=w2h5vQWBxXU" class="pdf-pill-link" target="_blank" rel="noopener noreferrer">watch on youtube ↗</a>
-                <a href="https://github.com/SWARITSHUKLA/Inference-engineering" class="pdf-pill-link" target="_blank" rel="noopener noreferrer">github repo ↗</a>
+                <a href="https://www.youtube.com/watch?v=M0mGTuamlIA" class="pdf-pill-link" target="_blank" rel="noopener noreferrer">watch on youtube ↗</a>
+                <a href="/notes.html#cat-inference" class="pdf-pill-link">series notes →</a>
                 <button type="button" class="video-chapters-toggle" id="video-chapters-toggle" aria-expanded="false" aria-controls="video-chapters-panel">
-                    <span>chapters (17)</span>
+                    <span>chapters (24)</span>
                     <svg class="video-chevron" viewBox="0 0 16 16" aria-hidden="true">
                         <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -68,23 +68,30 @@ layout: default
 
         <div class="video-chapters" id="video-chapters-panel" hidden>
             <div class="video-chapters-list" role="list">
-                <button type="button" class="video-chapter-btn" data-start="0" role="listitem"><span class="video-chapter-time">00:00</span><span class="video-chapter-label">Intro — What This Series Covers</span></button>
-                <button type="button" class="video-chapter-btn" data-start="17" role="listitem"><span class="video-chapter-time">00:17</span><span class="video-chapter-label">What Is Inference?</span></button>
-                <button type="button" class="video-chapter-btn" data-start="29" role="listitem"><span class="video-chapter-time">00:29</span><span class="video-chapter-label">Why Do We Need Inference Engineering?</span></button>
-                <button type="button" class="video-chapter-btn" data-start="105" role="listitem"><span class="video-chapter-time">01:45</span><span class="video-chapter-label">Two Parts of Inference: Runtime vs Infrastructure</span></button>
-                <button type="button" class="video-chapter-btn" data-start="120" role="listitem"><span class="video-chapter-time">02:00</span><span class="video-chapter-label">Runtime Optimization (Single GPU)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="153" role="listitem"><span class="video-chapter-time">02:33</span><span class="video-chapter-label">Infrastructure &amp; Scaling (Multi-GPU &amp; Multi-Region)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="174" role="listitem"><span class="video-chapter-time">02:54</span><span class="video-chapter-label">Time to First Token (TTFT)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="202" role="listitem"><span class="video-chapter-time">03:22</span><span class="video-chapter-label">TTFT Live Demo (ChatGPT)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="256" role="listitem"><span class="video-chapter-time">04:16</span><span class="video-chapter-label">Tokens Per Second (Total TPS &amp; Perceived TPS)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="350" role="listitem"><span class="video-chapter-time">05:50</span><span class="video-chapter-label">Inter-Token Latency (ITL)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="378" role="listitem"><span class="video-chapter-time">06:18</span><span class="video-chapter-label">ITL Live Demo (ChatGPT)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="406" role="listitem"><span class="video-chapter-time">06:46</span><span class="video-chapter-label">Latency Percentiles (P50, P90, P95, P99)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="499" role="listitem"><span class="video-chapter-time">08:19</span><span class="video-chapter-label">End-to-End Latency</span></button>
-                <button type="button" class="video-chapter-btn" data-start="586" role="listitem"><span class="video-chapter-time">09:46</span><span class="video-chapter-label">Local Benchmark: GPT-2 (124M) &amp; Qwen3 (1.7B) on M4 GPU</span></button>
-                <button type="button" class="video-chapter-btn" data-start="672" role="listitem"><span class="video-chapter-time">11:12</span><span class="video-chapter-label">Why Outliers Happen: Prefill vs Decode</span></button>
-                <button type="button" class="video-chapter-btn" data-start="742" role="listitem"><span class="video-chapter-time">12:22</span><span class="video-chapter-label">Right-Skewed Distributions (Mean vs Median)</span></button>
-                <button type="button" class="video-chapter-btn" data-start="789" role="listitem"><span class="video-chapter-time">13:09</span><span class="video-chapter-label">Outro</span></button>
+                <button type="button" class="video-chapter-btn" data-start="0" role="listitem"><span class="video-chapter-time">00:00</span><span class="video-chapter-label">Intro</span></button>
+                <button type="button" class="video-chapter-btn" data-start="22" role="listitem"><span class="video-chapter-time">00:22</span><span class="video-chapter-label">LLM Inference Mechanism (3 Token Sequences)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="77" role="listitem"><span class="video-chapter-time">01:17</span><span class="video-chapter-label">3 Stages of LLM Inference &amp; Tokenization</span></button>
+                <button type="button" class="video-chapter-btn" data-start="126" role="listitem"><span class="video-chapter-time">02:06</span><span class="video-chapter-label">Tiktokenizer Demo</span></button>
+                <button type="button" class="video-chapter-btn" data-start="169" role="listitem"><span class="video-chapter-time">02:49</span><span class="video-chapter-label">Reasoning Token Sequences</span></button>
+                <button type="button" class="video-chapter-btn" data-start="191" role="listitem"><span class="video-chapter-time">03:11</span><span class="video-chapter-label">Prefill &amp; Decode (Prefill Explained)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="238" role="listitem"><span class="video-chapter-time">03:58</span><span class="video-chapter-label">Decode Explained</span></button>
+                <button type="button" class="video-chapter-btn" data-start="281" role="listitem"><span class="video-chapter-time">04:41</span><span class="video-chapter-label">The Transformer Stack</span></button>
+                <button type="button" class="video-chapter-btn" data-start="372" role="listitem"><span class="video-chapter-time">06:12</span><span class="video-chapter-label">Attention, Then FFN (Inside the Transformer Block)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="434" role="listitem"><span class="video-chapter-time">07:14</span><span class="video-chapter-label">Feed-Forward Network (FFN / MLP)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="458" role="listitem"><span class="video-chapter-time">07:38</span><span class="video-chapter-label">Mixture of Experts Overview</span></button>
+                <button type="button" class="video-chapter-btn" data-start="520" role="listitem"><span class="video-chapter-time">08:40</span><span class="video-chapter-label">Mixture of Experts: Sparse Activation &amp; Batching</span></button>
+                <button type="button" class="video-chapter-btn" data-start="620" role="listitem"><span class="video-chapter-time">10:20</span><span class="video-chapter-label">Inference Bottlenecks: Two GPU Resources (H100 SXM)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="660" role="listitem"><span class="video-chapter-time">11:00</span><span class="video-chapter-label">Memory Bandwidth (HBM3 to Tensor Cores)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="700" role="listitem"><span class="video-chapter-time">11:40</span><span class="video-chapter-label">Compute-Bound vs. Memory-Bound (Prefill)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="764" role="listitem"><span class="video-chapter-time">12:44</span><span class="video-chapter-label">Why Decode is Memory-Bandwidth-Bound</span></button>
+                <button type="button" class="video-chapter-btn" data-start="872" role="listitem"><span class="video-chapter-time">14:32</span><span class="video-chapter-label">Ops-to-Byte Ratio vs. Arithmetic Intensity</span></button>
+                <button type="button" class="video-chapter-btn" data-start="941" role="listitem"><span class="video-chapter-time">15:41</span><span class="video-chapter-label">The Roofline Model</span></button>
+                <button type="button" class="video-chapter-btn" data-start="966" role="listitem"><span class="video-chapter-time">16:06</span><span class="video-chapter-label">Linear Layer Arithmetic Intensity (Y = X · W)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="1033" role="listitem"><span class="video-chapter-time">17:13</span><span class="video-chapter-label">Prefill vs. Decode on the Roofline Model</span></button>
+                <button type="button" class="video-chapter-btn" data-start="1096" role="listitem"><span class="video-chapter-time">18:16</span><span class="video-chapter-label">Fixing Decode with Batching</span></button>
+                <button type="button" class="video-chapter-btn" data-start="1157" role="listitem"><span class="video-chapter-time">19:17</span><span class="video-chapter-label">The KV Cache &amp; VRAM Ceiling</span></button>
+                <button type="button" class="video-chapter-btn" data-start="1267" role="listitem"><span class="video-chapter-time">21:07</span><span class="video-chapter-label">Next: Optimizing Attention (GQA, MLA, FlashAttention, PagedAttention)</span></button>
+                <button type="button" class="video-chapter-btn" data-start="1292" role="listitem"><span class="video-chapter-time">21:32</span><span class="video-chapter-label">Outro</span></button>
             </div>
         </div>
     </article>
@@ -94,13 +101,13 @@ layout: default
 {
   "@context": "https://schema.org",
   "@type": "VideoObject",
-  "name": "LLM Inference Metrics: TTFT, Tokens/sec | Inference Engineering 1",
-  "description": "What inference engineering is and how to evaluate LLM inference performance: TTFT, Tokens Per Second (Total & Perceived), Inter-Token Latency, Latency Percentiles (P50/P90/P95/P99), End-to-End Latency, live ChatGPT demos, and a local benchmark comparing GPT-2 (124M) and Qwen3 (1.7B) on a 10-core M4 GPU.",
-  "thumbnailUrl": "https://i.ytimg.com/vi/w2h5vQWBxXU/maxresdefault.jpg",
-  "uploadDate": "2026-12-23T17:30:06-08:00",
-  "duration": "PT13M32S",
-  "embedUrl": "https://www.youtube-nocookie.com/embed/w2h5vQWBxXU",
-  "contentUrl": "https://www.youtube.com/watch?v=w2h5vQWBxXU",
+  "name": "LLM Inference bottlenecks & Mechanisms (Prefill and Decode) | Inference engineering 2",
+  "description": "In this lecture, we will discuss LLM inference mechanisms and bottlenecks, going from how inference actually works to the factors that bottleneck your inference system.",
+  "thumbnailUrl": "https://i.ytimg.com/vi/M0mGTuamlIA/maxresdefault.jpg",
+  "uploadDate": "2027-01-01T06:16:48-08:00",
+  "duration": "PT21M49S",
+  "embedUrl": "https://www.youtube-nocookie.com/embed/M0mGTuamlIA",
+  "contentUrl": "https://www.youtube.com/watch?v=M0mGTuamlIA",
   "author": {
     "@type": "Person",
     "name": "Swarit Shukla",

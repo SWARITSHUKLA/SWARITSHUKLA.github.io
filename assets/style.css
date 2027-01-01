@@ -654,9 +654,9 @@ mjx-container:not([display="true"]) {
     inset: 0;
     background: linear-gradient(
         to top,
-        rgba(10, 10, 10, 0.78) 0%,
-        rgba(10, 10, 10, 0.2) 30%,
-        transparent 62%
+        rgba(10, 10, 10, 0.42) 0%,
+        rgba(10, 10, 10, 0.08) 24%,
+        transparent 48%
     );
     pointer-events: none;
 }
@@ -905,8 +905,18 @@ mjx-container:not([display="true"]) {
         padding: 0.7rem 0.75rem;
     }
     .video-play-pill {
-        padding: 6px 12px;
-        font-size: 0.75rem;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        justify-content: center;
+    }
+    .video-play-pill span {
+        display: none;
+    }
+    .video-play-pill .video-play-icon {
+        width: 14px;
+        height: 14px;
+        transform: translateX(1px);
     }
     .video-chapters-toggle {
         margin-left: 0;
@@ -1210,6 +1220,11 @@ mjx-container:not([display="true"]) {
     padding: 0.2rem 0;
 }
 
+.episode-formula-card mjx-container[display="true"] svg {
+    max-width: 100%;
+    height: auto;
+}
+
 .benchmark-table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -1284,6 +1299,17 @@ mjx-container:not([display="true"]) {
 
 .benchmark-table-wrap tbody tr:hover td {
     background: rgba(255, 255, 255, 0.02);
+}
+
+.benchmark-table-wrap.ref-table th,
+.benchmark-table-wrap.ref-table td {
+    text-align: left;
+    white-space: normal;
+    vertical-align: top;
+}
+
+.benchmark-table-wrap.ref-table td:first-child {
+    white-space: nowrap;
 }
 
 .benchmark-figure {
